@@ -1,0 +1,29 @@
+:root {
+    --grid_size: 150px;
+    --margin_size: 10px;
+    --square_size: calc((var(--grid_size)/3) - (var(--margin_size)));
+
+}
+
+#grid {
+    align-content: space-between;
+    background-color: cornflowerblue;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    height: var(--grid_size);
+    width: var(--grid_size);
+}
+
+#grid div {
+    background-color: white;
+    height: var(--square_size);
+    width: var(--square_size);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+#grid div img {
+    width: 100%;
+}
