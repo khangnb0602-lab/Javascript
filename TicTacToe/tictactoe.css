@@ -1,29 +1,137 @@
 :root {
-    --grid_size: 150px;
-    --margin_size: 10px;
-    --square_size: calc((var(--grid_size)/3) - (var(--margin_size)));
-
+  --cell-size: 120px;
+  --gap: 6px;
+  --board-size: calc(var(--cell-size) * 3 + var(--gap) * 2);
+  --color-bg: #1a1a2e;
+  --color-board: #16213e;
+  --color-cell: #0f3460;
+  --color-cell-hover: #1a4a7a;
+  --color-accent: #e94560;
+  --color-text: #eee;
 }
 
-#grid {
-    align-content: space-between;
-    background-color: cornflowerblue;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    height: var(--grid_size);
-    width: var(--grid_size);
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
 
-#grid div {
-    background-color: white;
-    height: var(--square_size);
-    width: var(--square_size);
-    display: flex;
-    justify-content: center;
-    align-items: center;
+body {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  background: var(--color-bg);
+  font-family: "Segoe UI", system-ui, sans-serif;
+  color: var(--color-text);
 }
 
-#grid div img {
-    width: 100%;
+.game-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+
+.title {
+  font-size: 2.4rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--color-accent);
+  text-transform: uppercase;
+}
+
+/* --- Board --- */
+
+#board {
+  display: grid;
+  grid-template-columns: repeat(3, var(--cell-size));
+  grid-template-rows: repeat(3, var(--cell-size));
+  gap: var(--gap);
+  background: var(--color-board);
+  border-radius: 12px;
+  padding: var(--gap);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+}
+
+.cell {
+  background: var(--color-cell);
+  border-radius: 8px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.15s;
+}
+
+.cell:hover:not(.taken) {
+  background: var(--color-cell-hover);
+  transform: scale(1.04);
+}
+
+.cell.taken {
+  cursor: default;
+}
+
+.cell img {
+  width: 70%;
+  height: 70%;
+  object-fit: contain;
+  animation: pop-in 0.25s ease-out;
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* --- Status --- */
+
+#status {
+  min-height: 2rem;
+  font-size: 1.4rem;
+  font-weight: 600;
+  text-align: center;
+  transition: opacity 0.3s;
+}
+
+#status.win {
+  color: #4ade80;
+}
+
+#status.lose {
+  color: var(--color-accent);
+}
+
+#status.draw {
+  color: #facc15;
+}
+
+/* --- Restart button --- */
+
+#restart-btn {
+  padding: 10px 28px;
+  font-size: 1rem;
+  font-weight: 600;
+  border: 2px solid var(--color-accent);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-accent);
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+#restart-btn:hover {
+  background: var(--color-accent);
+  color: #fff;
+}
+
+.hidden {
+  display: none !important;
 }

@@ -1,151 +1,160 @@
-const xImageURL = "https://img.freepik.com/premium-vector/twitter-new-x-logo-design-vector_1340851-70.jpg"
-const oImageURL = "https://1000logos.net/wp-content/uploads/2020/08/Opera-Logo-2013.jpg"
+// ── Configuration ──────────────────────────────────────────────
 
-const freeBoxes =[];
-const takenBoxes = []; // Empty dictionary for mapping of box id to owner
+const IMAGE_URL = {
+  X: "https://img.freepik.com/premium-vector/twitter-new-x-logo-design-vector_1340851-70.jpg",
+  O: "https://1000logos.net/wp-content/uploads/2020/08/Opera-Logo-2013.jpg",
+};
 
-function assignSpaces(item, owner) {
-    const img = document.createElement('img');
-    img.src = owner === 'X' ? xImageURL : oImageURL;
-    
-    let index = parseInt(item.id);
-    takenBoxes[index] = owner;
+const PLAYER = "X";
+const COMPUTER = "O";
 
-    item.appendChild(img);
-    item.removeEventListener('click', onClick);
+const WIN_LINES = [
+  [0, 1, 2],
+  [3, 4, 5],
+  [6, 7, 8],
+  [0, 3, 6],
+  [1, 4, 7],
+  [2, 5, 8],
+  [0, 4, 8],
+  [2, 4, 6],
+];
 
-    index = freeBoxes.indexOf(item);
-    freeBoxes.splice(index, 1);
-}
+// ── DOM references ────────────────────────────────────────────
 
-function onClick(event) {
-    assignSpaces(event.currentTarget, 'X');
-    if (isGameOver()) {
-        displayWinner();
-    } else {
-        computerChooseO();
-    }
-}
+const cells = document.querySelectorAll(".cell");
+const statusEl = document.getElementById("status");
+const restartBtn = document.getElementById("restart-btn");
 
-function computerChooseO() {
-    if (freeBoxes.length === 0) {
-        return; // no empty items, do nothing
-    }
+// ── Game state ────────────────────────────────────────────────
 
-    const randomIndex = computerChooseMove();
-    const chosenItem = freeBoxes[randomIndex];
-    assignSpaces(chosenItem, 'O');
-    if (isGameOver()) {
-        displayWinner();
-    }
-}
-const gridItems = document.querySelectorAll('#grid div');
-for (const item of gridItems) {
-    item.addEventListener('click', onClick);
-    freeBoxes.push(item);
-}
+let board = Array(9).fill(null);
+let gameOver = false;
 
-function isGameOver() {
-    if (getWinner() === 'X' || getWinner() === 'O') {
-        return true;
-    }
-    if(freeBoxes.length === 0) {
-        return true;
-    }
-    return false;
-}
+// ── Core logic ────────────────────────────────────────────────
 
-function displayWinner() {
-    // Display winner message by using winner: if winner is 'X' or 'O', display 'X wins!' or 'O wins!'
-    // Otherwise display 'Tie!'
-    let winner = getWinner();
-    // if (winner === 'X') {
-    //     alert('You wins!');
-    // } else if (winner === 'O') {
-    //     alert('You lose!');
-    // } else {
-    //     alert('Tie!');
-    // }
-    const resultContainer = document.querySelector('#result');
-    const headingMessage = document.createElement('h1');
-    if (winner === 'X') {
-        headingMessage.textContent = 'You wins!';
-    } else if (winner === 'O') {
-        headingMessage.textContent = 'You lose!';
-    } else {
-        headingMessage.textContent = 'Tie!';
-    }
-    resultContainer.appendChild(headingMessage);
+function placeMark(index, mark) {
+  board[index] = mark;
 
-    // remove all remainding event listeners
-    for (const item of gridItems) {
-        item.removeEventListener('click', onClick);
-    }
+  const img = document.createElement("img");
+  img.src = IMAGE_URL[mark];
+  cells[index].appendChild(img);
+  cells[index].classList.add("taken");
 }
 
 function getWinner() {
-    let rowResult = checkBoxes("0", "1", "2") || checkBoxes("3", "4", "5") || checkBoxes("6", "7", "8");
-    if (rowResult !== null) {
-        return rowResult;
+  for (const [a, b, c] of WIN_LINES) {
+    if (board[a] && board[a] === board[b] && board[a] === board[c]) {
+      return board[a];
     }
-    let colResult = checkBoxes("0", "3", "6") || checkBoxes("1", "4", "7") || checkBoxes("2", "5", "8");
-    if (colResult !== null) {
-        return colResult;
-    }
-    const diagResult = checkBoxes("0", "4", "8") || checkBoxes("2", "4", "6");
-    if (diagResult !== null) {
-        return diagResult;
-    }
-    return null;
+  }
+  return null;
 }
 
-function checkBoxes(first, second, third) {
-    if (takenBoxes[first] !== undefined &&
-        takenBoxes[second] === takenBoxes[first] &&
-        takenBoxes[second] === takenBoxes[third]
-    )
-        return takenBoxes[first];
-    return null;
+function isBoardFull() {
+  return board.every((cell) => cell !== null);
 }
 
-function computerChooseMove() {
-    // First see if O can win in the next move. If so, return the winning move
-    for (let i = 0; i < freeBoxes.length; i++) {
-        const cell = freeBoxes[i];
-        const index = parseInt(cell.id);
-
-        // Temporarily mark this spot for O
-        const previousValue = takenBoxes[index];
-        takenBoxes[index] = 'O';
-
-        // Check if that makes O win
-        const winner = getWinner();
-
-        // Undo the change
-        takenBoxes[index] = previousValue;
-
-        if (winner === 'O') {
-            return i;  // index in freeBoxes
-        }
-    }
-
-    // Second, see if opponent can win in the next move. If so, make that move so the opponent doesn't win
-    for (let i = 0; i < freeBoxes.length; i++) {
-        const cell = freeBoxes[i];
-        const index = parseInt(cell.id);
-
-        const previousValue = takenBoxes[index];
-        takenBoxes[index] = 'X';
-
-        const winner = getWinner();
-
-        takenBoxes[index] = previousValue;
-
-        if (winner === 'X') {
-            return i;  // block this move
-        }
-    }
-
-    // If none of the above, just make a random move
-    return Math.floor(Math.random() * freeBoxes.length);
+function endGame(message, className) {
+  gameOver = true;
+  statusEl.textContent = message;
+  statusEl.className = className;
+  restartBtn.classList.remove("hidden");
 }
+
+// ── Smart AI ──────────────────────────────────────────────────
+
+function findBestMove() {
+  const free = board
+    .map((val, i) => (val === null ? i : -1))
+    .filter((i) => i !== -1);
+
+  // 1. Win if possible
+  for (const i of free) {
+    board[i] = COMPUTER;
+    if (getWinner() === COMPUTER) {
+      board[i] = null;
+      return i;
+    }
+    board[i] = null;
+  }
+
+  // 2. Block opponent's winning move
+  for (const i of free) {
+    board[i] = PLAYER;
+    if (getWinner() === PLAYER) {
+      board[i] = null;
+      return i;
+    }
+    board[i] = null;
+  }
+
+  // 3. Take center if available
+  if (board[4] === null) return 4;
+
+  // 4. Random from remaining
+  return free[Math.floor(Math.random() * free.length)];
+}
+
+// ── Turn handling ─────────────────────────────────────────────
+
+function handleResult() {
+  const winner = getWinner();
+
+  if (winner === PLAYER) {
+    endGame("You win!", "win");
+    return true;
+  }
+  if (winner === COMPUTER) {
+    endGame("You lose!", "lose");
+    return true;
+  }
+  if (isBoardFull()) {
+    endGame("It's a draw!", "draw");
+    return true;
+  }
+  return false;
+}
+
+function computerTurn() {
+  if (gameOver) return;
+
+  const move = findBestMove();
+  if (move === undefined) return;
+
+  placeMark(move, COMPUTER);
+  handleResult();
+}
+
+function onCellClick(event) {
+  if (gameOver) return;
+
+  const cell = event.currentTarget;
+  const index = Number(cell.dataset.index);
+
+  if (board[index] !== null) return;
+
+  placeMark(index, PLAYER);
+  if (!handleResult()) {
+    computerTurn();
+  }
+}
+
+// ── Initialization ────────────────────────────────────────────
+
+function startGame() {
+  board = Array(9).fill(null);
+  gameOver = false;
+
+  statusEl.textContent = "";
+  statusEl.className = "";
+  restartBtn.classList.add("hidden");
+
+  cells.forEach((cell) => {
+    cell.innerHTML = "";
+    cell.classList.remove("taken");
+    cell.addEventListener("click", onCellClick);
+  });
+}
+
+restartBtn.addEventListener("click", startGame);
+startGame();
